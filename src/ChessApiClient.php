@@ -8,7 +8,7 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 
-final readonly class ChessApiClient
+final readonly class ChessApiClient implements ChessApiClientInterface
 {
     private const BASE_URL = 'https://chess-api.com/v1';
 
@@ -19,17 +19,6 @@ final readonly class ChessApiClient
     ) {
     }
 
-    /**
-     * Get the best move from the chess API.
-     *
-     * @param string        $fen          The FEN position (includes side to move)
-     * @param array<string> $allowedMoves Array of allowed moves in UCI format (e.g., ['e2e4', 'd2d4'])
-     * @param int|null      $depth        Search depth (1-18, higher = stronger but slower)
-     *
-     * @return string The best move in UCI format (e.g., 'e2e4')
-     *
-     * @throws ChessApiException When the API returns an error or the response is invalid
-     */
     public function getBestMove(string $fen, array $allowedMoves = [], ?int $depth = null): string
     {
         $payload = [
