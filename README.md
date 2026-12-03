@@ -57,14 +57,14 @@ $move = $client->getBestMove($fen, ['e2e4', 'd2d4', 'g1f3']);
 
 ### Return Value
 
-The method returns a `string` containing the best move in UCI format (e.g., `'e2e4'`).
+The method returns a `string` containing the best move in SAN format (e.g., `'e4'`).
 
 ### Exceptions
 
 The client throws `ChessApiException` in the following cases:
 
 - HTTP error (non-2xx status code)
-- Invalid API response (missing `move` field)
+- Invalid API response (missing `san` field)
 - API error (e.g., invalid FEN)
 
 ```php
@@ -76,6 +76,30 @@ try {
     // Handle the error
     echo $e->getMessage();
 }
+```
+
+## Testing your code
+
+Type-hint `ChessApiClientInterface` instead of `ChessApiClient`.
+In tests, swap in `FakeChessApiClient`: it never touches the network.
+
+```php
+use PChess\Api\FakeChessApiClient;
+
+// first legal move, honouring $allowedMoves (requires p-chess/chess)
+$client = new FakeChessApiClient();
+
+// fixed answer, legal or not
+$client = FakeChessApiClient::answering('e4');
+
+// always throws ChessApiException
+$client = FakeChessApiClient::failing('API down');
+
+// custom logic
+$client = new FakeChessApiClient(fn (string $fen, array $allowedMoves, ?int $depth): string => 'Nf3');
+
+// every call is recorded
+$client->calls; // [['fen' => ..., 'allowedMoves' => [...], 'depth' => null], ...]
 ```
 
 ## Example with Symfony HttpClient
